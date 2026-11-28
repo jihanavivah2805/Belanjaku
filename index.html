@@ -1,0 +1,73 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}</style></head><body><title>Belanjaku</title>
+<style>
+/* header menempel, katalog grid, obrolan mengambang */
+:root{--bg:#f4f7f6;--card:#fff;--fg:#152e2c;--mute:#586e6b;--accent:#0f766e;--on:#fff;--soft:#dff0ed;--line:#d8e5e2;--hot:#b4451f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1918;--card:#162625;--fg:#e5f2f0;--mute:#9ab5b1;--accent:#5eead4;--on:#0d1918;--soft:#1d3a37;--line:#274340;--hot:#ffab8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1918;--card:#162625;--fg:#e5f2f0;--mute:#9ab5b1;--accent:#5eead4;--on:#0d1918;--soft:#1d3a37;--line:#274340;--hot:#ffab8a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding-inline:16px}header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+header .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px}.logo{font-size:22px;font-weight:800;color:var(--accent);margin-right:auto;text-decoration:none}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--fg);text-decoration:none}nav a[aria-current]{color:var(--accent);font-weight:700}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;max-width:100%}button{cursor:pointer}.p{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.hero{background:var(--soft);border-radius:20px;padding:32px 24px;margin-top:20px}.hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,40px);line-height:1.15}.hero input{width:100%;max-width:480px;margin-top:12px}
+h2{font-size:20px;margin:28px 0 12px}.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-top:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:54px;text-align:center;background:var(--soft);border-radius:10px;padding:14px 0;border:0;width:100%}.price{font-weight:700;color:var(--hot)}.card .p{margin-top:auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}
+label{display:block;margin-bottom:10px}label select,label textarea{display:block;width:100%}.mute,small{color:var(--mute)}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7}#chat{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;z-index:7;box-shadow:0 8px 30px #0003}
+#log{height:min(230px,32vh);overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#log div{background:var(--soft);border-radius:10px;padding:6px 10px;align-self:flex-start;max-width:90%}#log .me{align-self:flex-end;background:var(--accent);color:var(--on)}#cf{display:flex;gap:6px}#cf input{flex:1;min-width:0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-block:20px 80px;font-size:13px;color:var(--mute)}
+</style>
+<header><div class="w"><a class="logo" href="#beranda">Belanjaku</a><nav id="nav"><a href="#beranda">Beranda</a><a href="#keranjang">Keranjang (<span id="cn">0</span>)</a><a href="#penilaian">Penilaian</a><a href="#bantuan">Bantuan</a></nav></div></header>
+<main class="w">
+<section id="v-beranda"><div class="hero"><h1>Temukan yang kamu butuhkan</h1>Belanja lebih mudah dengan rekomendasi yang mengikuti minatmu.<br><input id="q" type="search" placeholder="Cari produk, misalnya sepatu" aria-label="Cari produk"></div>
+<h2>Untuk kamu</h2><small id="why"></small><div class="grid" id="rec"></div>
+<h2>Semua produk</h2><div class="cats" id="cats"></div><p id="found" class="mute"></p><div class="grid" id="all"></div></section>
+<section id="v-keranjang"><h2>Keranjang</h2><div class="box" id="cart"></div><p class="mute">Ini toko demo. Tidak ada pembayaran atau pengiriman.</p></section>
+<section id="v-penilaian"><h2>Bagaimana pengalamanmu?</h2><form id="f" class="box">
+<label>Pengalaman memakai Belanjaku<select id="ux" required></select></label><label>Kepuasan<select id="sat" required></select></label><label>Saran (opsional)<textarea id="kom" rows="3" maxlength="300"></textarea></label><button type="button" class="p" id="rs">Kirim penilaian</button><p id="ok" role="status"></p></form><div class="box" id="sum"></div></section>
+<section id="v-bantuan"><h2>Bantuan</h2><div class="box"><h3>Cara kerja rekomendasi</h3>Produk disarankan dari kategori yang paling sering kamu lihat atau masukkan ke keranjang.</div><div class="box"><h3>Pencarian dan chat</h3>Pencarian memaklumi salah ketik ringan. Asisten chat memakai model Naive Bayes yang belajar dari contoh kalimat untuk mengenali maksud pertanyaan, lalu memilih jawaban yang sudah disiapkan.</div><div class="box"><h3>Privasi</h3>Minat, keranjang, dan penilaian hanya disimpan di browser ini.<br><br><button id="reset">Hapus data saya</button></div></section>
+</main>
+<footer><div class="w"><b>Belanjaku</b> adalah situs demo. Produk dan harga fiktif. Asisten chat memakai model klasifikasi sederhana. Rekomendasi dan pencarian memakai aturan.</div></footer>
+<button id="fab" class="p" aria-expanded="false">Tanya asisten</button>
+<div id="chat" hidden><div id="log" aria-live="polite"><div>Halo! Tanyakan soal pembayaran, pengiriman, pengembalian, atau nama produk.</div></div><form id="cf"><input id="msg" aria-label="Pesan" placeholder="Tulis pertanyaan"><button type="button" class="p" id="send">Kirim</button></form></div>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const P=[['Sepatu lari','Olahraga',249000,'👟'],['Botol minum','Olahraga',59000,'🥤'],['Matras yoga','Olahraga',119000,'🧘'],['Bola basket','Olahraga',139000,'🏀'],['Lampu meja','Belajar',99000,'💡'],['Buku catatan','Belajar',25000,'📓'],['Tas ransel','Belajar',179000,'🎒'],['Headphone','Belajar',199000,'🎧'],['Wajan antilengket','Dapur',129000,'🍳'],['Cangkir keramik','Dapur',45000,'☕'],['Pisau dapur','Dapur',69000,'🔪'],['Kotak bekal','Dapur',55000,'🍱']].map(([n,c,h,i])=>({n,c,h,i}));
+let S={cart:{},seen:{},rate:[]};try{const v=JSON.parse(localStorage.getItem('belanjaku'));if(v&&v.cart&&v.seen&&v.rate)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem('belanjaku',JSON.stringify(S))}catch(e){}},rp=n=>'Rp'+n.toLocaleString('id-ID');
+let cat='Semua';
+function card(p){const c=el('div',undefined,'card'),pic=el('button',p.i,'pic'),b=el('button','+ Keranjang','p');pic.setAttribute('aria-label','Lihat '+p.n);pic.onclick=()=>{S.seen[p.c]=(S.seen[p.c]||0)+1;save();draw()};b.onclick=()=>{S.cart[p.n]=(S.cart[p.n]||0)+1;S.seen[p.c]=(S.seen[p.c]||0)+2;save();draw()};c.append(pic,el('b',p.n),el('small',p.c),el('span',rp(p.h),'price'),b);return c}
+function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}return r[b.length]}
+const match=(p,q)=>{const n=p.n.toLowerCase();return n.includes(q)||q.split(/\s+/).every(w=>n.split(' ').some(x=>x.includes(w)||(w.length>3&&dist(w,x)<=(w.length>5?2:1))))};
+function draw(){const q=$('q').value.trim().toLowerCase(),m=P.filter(p=>(cat==='Semua'||p.c===cat)&&(!q||match(p,q)));
+$('all').replaceChildren(...m.map(card));$('found').textContent=m.length?m.length+' produk':'Produk tidak ditemukan. Coba kata lain.';
+const top=Object.keys(S.seen).sort((a,b)=>S.seen[b]-S.seen[a])[0];$('why').textContent=top?'Karena kamu tertarik pada kategori '+top+'.':'Klik gambar produk agar rekomendasi mengikuti minatmu.';
+$('rec').replaceChildren(...(top?P.filter(p=>p.c===top&&!S.cart[p.n]):[P[0],P[4],P[8],P[6]]).slice(0,4).map(card));
+const items=P.filter(p=>S.cart[p.n]);$('cn').textContent=items.reduce((s,p)=>s+S.cart[p.n],0);
+$('cart').replaceChildren(...(items.length?items.map(p=>{const l=el('div',undefined,'line'),b=el('button','Kurangi');b.onclick=()=>{if(--S.cart[p.n]<1)delete S.cart[p.n];save();draw()};l.append(el('span',p.i+' '+p.n+' × '+S.cart[p.n]),el('b',rp(p.h*S.cart[p.n])),b);return l}).concat(el('h3','Total '+rp(items.reduce((s,p)=>s+p.h*S.cart[p.n],0)))):[el('p','Keranjang masih kosong. Pilih produk di Beranda.')]));
+const n=S.rate.length,av=k=>(S.rate.reduce((s,r)=>s+r[k],0)/n).toFixed(1);$('sum').textContent=n?n+' penilaian di perangkat ini. Pengalaman '+av('ux')+'/5, kepuasan '+av('sat')+'/5.':'Belum ada penilaian di perangkat ini.'}
+['Semua','Olahraga','Belajar','Dapur'].forEach(c=>{const b=el('button',c);b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};$('cats').append(b)});
+['ux','sat'].forEach(i=>{$(i).add(new Option('Pilih nilai',''));['1 - Sangat buruk','2 - Buruk','3 - Cukup','4 - Baik','5 - Sangat baik'].forEach((t,k)=>$(i).add(new Option(t,k+1)))});
+$('q').oninput=draw;
+$('f').onsubmit=e=>e.preventDefault();
+$('rs').onclick=()=>{if(!$('ux').value||!$('sat').value){$('ok').textContent='Pilih nilai pengalaman dan kepuasan dulu.';return}S.rate.push({ux:+$('ux').value,sat:+$('sat').value,kom:$('kom').value});save();$('f').reset();$('ok').textContent='Terima kasih, penilaianmu dicatat di perangkat ini.';draw()};
+$('reset').onclick=e=>{S={cart:{},seen:{},rate:[]};save();draw();e.target.textContent='Data sudah dihapus'};
+const TRAIN={"bayar": ["cara bayarnya gimana", "bisa bayar pakai apa", "metode pembayaran apa saja", "bisa transfer bank", "apakah bisa cod", "bayar di tempat bisa", "terima dompet digital", "pembayaran lewat qris", "mau bayar pesanan", "bisa cicilan atau paylater", "nomor rekening untuk transfer"], "kirim": ["kapan barang dikirim", "berapa lama pengiriman", "ongkir ke semarang berapa", "paket saya sampai kapan", "pakai kurir apa", "ada gratis ongkir", "estimasi tiba berapa hari", "bisa kirim hari ini", "lacak pesanan saya", "nomor resi mana", "pengiriman luar kota"], "retur": ["barang bisa dikembalikan", "cara retur gimana", "saya mau refund", "uang kembali kapan", "barang rusak bagaimana", "salah kirim mau tukar", "bisa tukar ukuran", "garansi produk berapa lama", "barang cacat saya komplain", "batalkan pesanan dan kembalikan dana"], "harga": ["harganya berapa", "berapa harga sepatu", "headphone dijual berapa", "harga lampu meja", "mahal tidak tas ransel", "cek harga botol minum", "stok masih ada", "wajan ready tidak", "apakah buku catatan tersedia", "info produk matras"], "saran": ["rekomendasikan produk", "kasih saran barang dong", "bingung mau beli apa", "produk apa yang cocok untuk saya", "ada rekomendasi hadiah", "barang bagus apa", "pilihkan untuk olahraga", "saran perlengkapan belajar", "cocoknya beli apa untuk dapur", "tolong pilihkan"], "sapa": ["halo", "hai kak", "selamat pagi", "selamat malam", "permisi", "assalamualaikum", "hello admin", "halo min", "siang kak", "hai ada orang"]};
+const tok=t=>{const w=t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean),f=[];w.forEach(x=>{f.push(x);const y='_'+x+'_';for(let i=0;i<y.length-2;i++)f.push('#'+y.slice(i,i+3))});return f};
+/* Multinomial Naive Bayes: dilatih dari contoh kalimat di TRAIN */
+const M={},V=new Set();for(const[k,a]of Object.entries(TRAIN)){const c={};let n=0;a.forEach(t=>tok(t).forEach(f=>{c[f]=(c[f]||0)+1;n++;V.add(f)}));M[k]={c,n,d:a.length}}
+function classify(t){const f=tok(t).filter(x=>V.has(x)),all=Object.values(M).reduce((s,m)=>s+m.d,0);if(!f.length)return{k:null,p:0};
+const sc=Object.entries(M).map(([k,m])=>[k,f.reduce((s,x)=>s+Math.log(((m.c[x]||0)+.3)/(m.n+.3*V.size)),Math.log(m.d/all))/Math.sqrt(f.length)]),mx=Math.max(...sc.map(x=>x[1])),ex=sc.map(([k,v])=>[k,Math.exp(v-mx)]),tot=ex.reduce((s,x)=>s+x[1],0);ex.sort((a,b)=>b[1]-a[1]);return{k:ex[0][0],p:ex[0][1]/tot}}
+function reply(t){const r=classify(t),p=P.find(p=>t.toLowerCase().includes(p.n.toLowerCase())||t.toLowerCase().split(/\W+/).some(w=>w.length>3&&p.n.toLowerCase().split(' ')[0]===w));
+if(!r.k||r.p<.35)return{a:'Maaf, saya belum yakin maksudmu. Coba tanya soal pembayaran, pengiriman, pengembalian, harga, atau minta saran.',r};
+const top=Object.keys(S.seen).sort((a,b)=>S.seen[b]-S.seen[a])[0];
+const A={bayar:'Bisa lewat transfer bank, dompet digital, QRIS, atau bayar di tempat (COD). (Simulasi)',kirim:'Ongkir mulai Rp10.000 untuk dalam kota dan Rp20.000 untuk luar kota. Perkiraan sampai 1–5 hari kerja. (Simulasi)',retur:'Barang rusak atau salah kirim bisa diajukan pengembalian paling lambat 7 hari setelah diterima. Siapkan foto barangnya. (Simulasi)',harga:p?p.n+' harganya '+rp(p.h)+'.':'Sebutkan nama produknya, misalnya harga headphone.',saran:'Coba lihat: '+P.filter(x=>!top||x.c===top).slice(0,3).map(x=>x.n).join(', ')+'.',sapa:'Halo! Ada yang bisa dibantu?'};
+return{a:A[r.k],r}}
+$('fab').onclick=()=>{$('chat').hidden=!$('chat').hidden;$('fab').setAttribute('aria-expanded',!$('chat').hidden)};
+const send=()=>{const t=$('msg').value.trim();if(!t)return;const o=reply(t),d=el('div',o.a);if(o.r.k)d.append(el('br'),el('small','Maksud terdeteksi: '+o.r.k+' ('+Math.round(o.r.p*100)+'%)'));$('log').append(el('div',t,'me'),d);$('msg').value='';$('log').scrollTop=1e6};
+$('send').onclick=send;$('msg').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};$('cf').onsubmit=e=>e.preventDefault();
+function route(){const ids=[...$('nav').children].map(a=>a.hash.slice(1)),h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'beranda';ids.forEach(i=>$('v-'+i).hidden=i!==h);[...$('nav').children].forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);route();draw();
+</script>
+</body></html>
